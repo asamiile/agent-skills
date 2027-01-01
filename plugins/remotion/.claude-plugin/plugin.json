@@ -7,5 +7,5 @@
   },
   "license": "MIT",
   "keywords": ["remotion", "video"],
-  "dependencies": ["motion-graphics"]
+  "dependencies": ["motion-graphics", "art-publishing"]
 }

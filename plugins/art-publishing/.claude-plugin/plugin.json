@@ -1,0 +1,10 @@
+{
+  "name": "art-publishing",
+  "version": "0.1.0",
+  "description": "Tool-agnostic workflows for publishing and distributing finished creative work: catalogs, previews, and releases",
+  "author": {
+    "name": "asamiile"
+  },
+  "license": "MIT",
+  "keywords": ["publishing", "catalog", "portfolio"]
+}

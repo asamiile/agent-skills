@@ -19,7 +19,7 @@ claude plugin install gsap@asamiile            # also installs web-animation
 claude plugin install wordpress@asamiile       # also installs web-modern
 claude plugin install generative-art@asamiile
 claude plugin install py5@asamiile             # also installs generative-art
-claude plugin install remotion@asamiile        # also installs motion-graphics
+claude plugin install remotion@asamiile        # also installs motion-graphics and art-publishing
 claude plugin install mcp-server@asamiile
 claude plugin install nextjs@asamiile          # also installs web-modern
 claude plugin install cloud-run@asamiile       # also installs web-modern
@@ -32,6 +32,7 @@ claude plugin install fastapi@asamiile         # also installs web-modern
 claude plugin install comfyui@asamiile         # also installs ai-integration
 claude plugin install electronics@asamiile
 claude plugin install arduino@asamiile         # also installs electronics
+claude plugin install art-publishing@asamiile
 ```
 
 Inside a session, `/plugin marketplace add asamiile/agent-skills` also adds the marketplace.
@@ -68,7 +69,7 @@ Run a skill with `/<plugin>:<skill>`. Claude may also use a skill on its own whe
 | `wordpress` | Delivering front-end work for a WordPress theme (depends on `web-modern`) | `package-wordpress-embed` |
 | `generative-art` | Tool-agnostic workflows for generative art and creative coding | `autonomous-artwork-loop`, `polish-artwork-from-feedback`, `write-artwork-article` |
 | `py5` | py5-specific techniques (depends on `generative-art`) | `py5-sketch-setup` |
-| `remotion` | Remotion-specific techniques (depends on `motion-graphics`) | `remotion-project-structure`, `remotion-render-pipeline`, `duration-variants` |
+| `remotion` | Remotion-specific techniques (depends on `motion-graphics` and `art-publishing`) | `remotion-project-structure`, `remotion-render-pipeline`, `duration-variants`, `remotion-catalog-previews` |
 | `mcp-server` | Building, cataloging, testing, and publishing MCP servers | `build-knowledge-mcp-server`, `maintain-agent-manifest`, `publish-python-mcp-server` |
 | `nextjs` | Next.js-specific techniques (depends on `web-modern`) | `proxy-locale-and-auth`, `ai-facing-content-routes`, `proxy-long-backend-requests` |
 | `cloud-run` | Deploying to Google Cloud Run (depends on `web-modern`) | `deploy-to-cloud-run`, `alert-to-discord` |
@@ -81,10 +82,11 @@ Run a skill with `/<plugin>:<skill>`. Claude may also use a skill on its own whe
 | `comfyui` | Driving ComfyUI from code (depends on `ai-integration`) | `drive-comfyui-from-code` |
 | `electronics` | Microcontroller, single-board computer, and IoT projects | `organize-hardware-projects`, `manage-device-credentials`, `build-device-data-pipeline` |
 | `arduino` | Arduino CLI builds and firmware (depends on `electronics`) | `build-with-arduino-cli` |
+| `art-publishing` | Publishing and distributing finished creative work | `publish-work-catalog` |
 
 Starter code and AGENTS.md templates for these skills are in [templates/](templates/).
 
-Per-tool plugins such as `django` are added as knowledge for those tools is imported. Installing a per-tool plugin also installs its shared plugin (`motion-graphics`, `web-modern`, `web-animation`, `generative-art`, `mobile-app`, `ai-integration`, `electronics`, or `core`).
+Per-tool plugins such as `django` are added as knowledge for those tools is imported. Installing a per-tool plugin also installs its shared plugin (`motion-graphics`, `web-modern`, `web-animation`, `generative-art`, `mobile-app`, `ai-integration`, `electronics`, `art-publishing`, or `core`).
 
 ## Working on this repository
 

@@ -111,6 +111,11 @@
       "description": "Tool-agnostic workflows for microcontroller, single-board computer, and IoT projects: project layout, device credentials, and device-to-cloud data pipelines"
     },
     {
+      "name": "art-publishing",
+      "source": "./plugins/art-publishing",
+      "description": "Tool-agnostic workflows for publishing and distributing finished creative work: catalogs, previews, and releases"
+    },
+    {
       "name": "arduino",
       "source": "./plugins/arduino",
       "description": "Arduino-specific workflows: Arduino CLI builds, sketch project files, and firmware conventions"

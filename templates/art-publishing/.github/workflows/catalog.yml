@@ -1,0 +1,106 @@
+# Publishes the work catalog (watermarked animated previews and Markdown pages)
+# to the `catalog` branch. Only items whose fingerprint changed are re-rendered;
+# the branch is rewritten as a single commit each time so old previews do not
+# pile up in the history. Skill: art-publishing:publish-work-catalog.
+#
+# Before merging this workflow (or a PREVIEW_VERSION bump), publish the catalog
+# branch once from a local build. Otherwise the first run renders everything on
+# a slow runner and may hit the time limit repeatedly.
+name: Catalog
+
+on:
+  push:
+    branches: [dev] # the branch work is merged into
+    paths:
+      # Everything that can change how an item looks, plus the catalog itself.
+      - "src/**"
+      - "scripts/catalog/**"
+      - ".github/workflows/catalog.yml"
+      # - "package.json"
+      # - "{lockfile}"
+  workflow_dispatch:
+    inputs:
+      select:
+        description: 'Re-render only these (ID globs or "group:<path>", comma-separated); empty = changed items'
+        type: string
+        default: ""
+      force:
+        description: Re-render the selected items even if unchanged (all items if select is empty)
+        type: boolean
+        default: false
+
+concurrency:
+  group: catalog
+  cancel-in-progress: false # a cancelled run throws away finished renders
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340 # job limit is 360; leave room to publish
+    steps:
+      - uses: actions/checkout@v7
+
+      # ---- tool setup (replace) ----------------------------------------------
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # - run: {install dependencies}
+      - name: Install the WebP encoder
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends webp
+        # Add fonts the works need (for example fonts-noto-cjk for Japanese text).
+      # -------------------------------------------------------------------------
+
+      - name: Check out the current catalog
+        run: |
+          if git fetch --depth=1 origin catalog; then
+            git worktree add --detach catalog-out FETCH_HEAD
+          else
+            mkdir catalog-out
+          fi
+
+      - name: Build previews and pages
+        id: build
+        env:
+          # Inputs go through env, never inline in run: (script injection).
+          SELECT: ${{ inputs.select }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=(--adapter scripts/catalog/adapter.cjs --out catalog-out --max-minutes 300)
+          if [ -n "$SELECT" ]; then args+=(--select "$SELECT"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
+          set +e
+          node scripts/catalog/build.cjs "${args[@]}"
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the catalog branch
+        # 0 = complete, 1 = some previews failed but the catalog was written.
+        # 2 = the build crashed; publish nothing.
+        if: (steps.build.outputs.status == '0' || steps.build.outputs.status == '1') && hashFiles('catalog-out/index.json') != ''
+        working-directory: catalog-out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # In a worktree .git is a file, not a directory: test with -e, or
+          # git init creates a second repository inside the worktree.
+          if [ ! -e .git ]; then git init -q; fi
+          git checkout -q --orphan catalog-publish
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Catalog for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:catalog
+
+      - name: Report failures
+        if: steps.build.outputs.status != '0'
+        env:
+          STATUS: ${{ steps.build.outputs.status }}
+        run: |
+          if [ "$STATUS" = "1" ]; then
+            echo "::error::Some previews failed; see the build log. The catalog was published with the rest."
+          else
+            echo "::error::The catalog build failed (exit $STATUS); nothing was published."
+          fi
+          exit 1

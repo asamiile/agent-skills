@@ -28,6 +28,7 @@ Knowledge is imported one repository at a time. The import workflow lives in `.c
 | `mobile-app` | Tool-agnostic workflows for smartphone apps |
 | `ai-integration` | Tool-agnostic workflows for apps that call LLM and image-generation APIs or local models |
 | `electronics` | Tool-agnostic workflows for microcontroller, single-board computer, and IoT projects |
+| `art-publishing` | Tool-agnostic workflows for publishing and distributing finished creative work (catalogs, previews, and later stock-site and video-platform releases) |
 
 Per-tool plugins that exist:
 
@@ -36,7 +37,7 @@ Per-tool plugins that exist:
 | `gsap` | `web-animation` |
 | `wordpress` | `web-modern` |
 | `py5` | `generative-art` |
-| `remotion` | `motion-graphics` |
+| `remotion` | `motion-graphics`, `art-publishing` |
 | `nextjs` | `web-modern` |
 | `cloud-run` | `web-modern` |
 | `expo` | `mobile-app` |
