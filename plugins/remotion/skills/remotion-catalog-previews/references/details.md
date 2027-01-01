@@ -40,8 +40,12 @@ Fail the build (exit 2) when the manifest is missing rather than publishing a ca
 - Silence `onBrowserLog` and progress callbacks; a thousand renders of progress output make the CI log unusable. Print one line per preview with its size
 - Errors in one composition must not stop the run: catch per item and let the build's exit code 1 report it
 
-## CI runner notes (unverified until the first real run)
+## CI runner notes
 
-- `REMOTION_GL=swangle` is software rendering: correct but slow. Expect WebGL compositions to take several times longer than on a Mac, which is another reason to publish the first full catalog from a local build
-- Install `webp` and the fonts with apt in one step with `--no-install-recommends`
-- Chrome Headless Shell is downloaded by Remotion on first use; cache it or accept the download per run
+Confirmed on a GitHub-hosted `ubuntu-latest` runner:
+
+- `REMOTION_GL=swangle` renders WebGL and shader compositions correctly with no GPU, and the previews match a Mac build made with ANGLE (same look; file sizes within about 10%, which is encoder noise)
+- It is software rendering, so it is slow: publish the first full catalog from a local build, and let CI render only the items that changed
+- `apt-get install -y --no-install-recommends webp` provides `img2webp`; add `fonts-noto-cjk` when works show Japanese (or other CJK) text, otherwise those glyphs render as boxes
+- Chrome Headless Shell is downloaded by Remotion on first use; the download is small next to the render time, so caching it is optional
+- A run that renders a handful of previews, including install and publish, finishes in a few minutes
